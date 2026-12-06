@@ -34,7 +34,7 @@ export default async function MicrositePage({ params }: PageProps<"/e/[slug]">) 
       <header className="sticky top-0 z-20 border-b border-site-fg/10 bg-site-bg/90 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-6 py-3">
           <span className="truncate font-site font-semibold">{e.title}</span>
-          <a href="#rsvp" className="shrink-0 rounded-sm bg-site-accent px-4 py-1.5 text-sm font-semibold text-site-on-accent">RSVP</a>
+          {state !== "ended" && <a href="#rsvp" className="shrink-0 rounded-sm bg-site-accent px-4 py-1.5 text-sm font-semibold text-site-on-accent">RSVP</a>}
         </div>
       </header>
 
