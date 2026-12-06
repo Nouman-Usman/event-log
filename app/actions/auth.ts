@@ -1,17 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { siteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/app/_components/action-form";
 
 const str = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
-
-// Email links must point at our own site, never at a host taken from the request (reset-link poisoning).
-function siteUrl() {
-  const url = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NODE_ENV === "production" ? undefined : "http://localhost:3000");
-  if (!url) throw new Error("NEXT_PUBLIC_SITE_URL is not set");
-  return url.replace(/\/$/, "");
-}
 
 export async function signUp(_: FormState, data: FormData): Promise<FormState> {
   const email = str(data, "email"), password = String(data.get("password") ?? ""), name = str(data, "name");

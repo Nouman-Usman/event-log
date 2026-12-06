@@ -12,7 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Throwaway-style check scripts, not app code.
+    "lib/*.check.ts",
+    "scripts/**",
   ]),
+  // Plain apostrophes in JSX text are fine in React; forcing &apos; just makes copy harder to read.
+  { rules: { "react/no-unescaped-entities": "off" } },
 ]);
 
 export default eslintConfig;

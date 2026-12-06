@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "node lib/time.check.ts && node lib/rsvp.check.ts && node lib/stats.check.ts && node lib/csv.check.ts",
+    "test:db": "tsx --env-file=.env.local scripts/check-db.mts",
+    "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
+    "db:baseline": "node --env-file=.env.local scripts/migrate.mjs --baseline"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -14,17 +19,20 @@
     "drizzle-orm": "^0.45.4",
     "next": "16.5.0",
     "postgres": "^4.2.0",
+    "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

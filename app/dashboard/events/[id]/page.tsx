@@ -1,7 +1,9 @@
 import { and, eq } from "drizzle-orm";
+import QRCode from "qrcode";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GuestTable } from "@/app/_components/guest-table";
+import { SharePanel } from "@/app/_components/share-panel";
 import { LiveUpdates } from "@/app/_components/live-updates";
 import { btn, btnGhost } from "@/app/_components/ui";
 import { hostDeleteRsvp, hostUpdateRsvp } from "@/app/actions/guests";
@@ -11,6 +13,7 @@ import { asHost } from "@/lib/db";
 import { loadRsvps } from "@/lib/db/dashboard";
 import { events } from "@/lib/db/schema";
 import { DIETARY } from "@/lib/rsvp";
+import { siteUrl } from "@/lib/site";
 import { summarize } from "@/lib/stats";
 
 const pct = (n: number | null) => (n === null ? "–" : `${Math.round(n * 100)}%`);
@@ -26,13 +29,16 @@ export default async function EventDashboard({ params }: PageProps<"/dashboard/e
   const { event, rows } = data;
   const s = summarize(rows, event.invited_count);
 
+  const shareUrl = `${siteUrl()}/e/${event.slug}`;
+  const qr = event.status === "draft" ? null : await QRCode.toDataURL(shareUrl, { width: 640, margin: 2, errorCorrectionLevel: "M" });
+
   const tiles: [string, string | number, string?][] = [
     ["Invitations", s.invited ?? "–", s.invited === null ? "Set this in Edit event" : undefined],
     ["Replies", s.replies, `${pct(s.responseRate)} response rate`],
     ["Awaiting reply", s.awaiting ?? "–"],
     ["Attending", s.attendingReplies, "replies"],
     ["Confirmed guests", s.confirmedGuests, "people, counting party size"],
-    ["Maybe", s.maybeReplies, `up to ${s.maybeGuests} people`],
+    ["Maybe", s.maybeReplies, `up to ${s.maybeGuests} ${s.maybeGuests === 1 ? "person" : "people"}`],
     ["Declined", s.declined],
   ];
   const diet = DIETARY.map(([k, label]) => [label, s.dietary[k] ?? 0] as const).filter(([, n]) => n > 0);
@@ -61,6 +67,12 @@ export default async function EventDashboard({ params }: PageProps<"/dashboard/e
           <Link href={`/dashboard/events/${id}/edit`} className={btnGhost}>Edit event</Link>
         </div>
       </div>
+
+      {qr ? (
+        <SharePanel url={shareUrl} title={event.title} qr={qr} qrName={`${event.slug}-qr.png`} />
+      ) : (
+        <p className="mt-8 rounded-sm bg-marigold/25 px-4 py-3 text-sm font-medium">Publish this event to get its invitation link and QR code.</p>
+      )}
 
       <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {tiles.map(([k, n, note]) => (
