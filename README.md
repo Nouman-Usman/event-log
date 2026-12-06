@@ -67,7 +67,7 @@ npm run typecheck && npm run lint && npm run build
 - **Security headers**: `next.config.ts` sets nosniff, frame-deny, referrer and permissions policies. A strict
   Content-Security-Policy is not set yet (needs nonce wiring for Next's inline scripts).
 - **Email**: no RSVP confirmation or host notification emails yet. Guests keep their edit link on screen only.
-- **Custom domain**: add it in Vercel, then update `NEXT_PUBLIC_SITE_URL` and the Supabase redirect URLs.
+- **Custom domain**: add it in Vercel, then update `NEXT_PUBLIC_SITE_URL` (it is baked in at build time, so redeploy) and the Supabase redirect URLs.
 
 ## Not built (by design for the MVP)
 

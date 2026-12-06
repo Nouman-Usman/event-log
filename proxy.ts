@@ -3,7 +3,6 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Refreshes the Supabase session cookie on every request and gates /dashboard.
 export async function proxy(request: NextRequest) {
-  if (process.env.TEST_HOST_ID) return NextResponse.next(); // TEMP-TEST
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
