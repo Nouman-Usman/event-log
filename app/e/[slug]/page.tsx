@@ -4,7 +4,11 @@ import { notFound } from "next/navigation";
 import { fmtClock, fmtDate, fmtTime, fmtZone } from "@/lib/format";
 import { getPublicEvent } from "@/lib/db/public";
 import { rsvpState } from "@/lib/rsvp-status";
+import { cookies } from "next/headers";
+import { rsvpCookie } from "@/lib/rsvp";
+import { getRsvpForEdit } from "@/lib/db/rsvp";
 import { Countdown } from "./countdown";
+import { RsvpForm, type RsvpInitial } from "./rsvp-form";
 
 export async function generateMetadata({ params }: PageProps<"/e/[slug]">): Promise<Metadata> {
   const e = await getPublicEvent((await params).slug);
@@ -19,9 +23,19 @@ export async function generateMetadata({ params }: PageProps<"/e/[slug]">): Prom
 const section = "mx-auto w-full max-w-3xl px-6 py-16 sm:py-20";
 const h2 = "mb-6 font-site text-3xl font-semibold tracking-tight sm:text-4xl";
 
-export default async function MicrositePage({ params }: PageProps<"/e/[slug]">) {
+export default async function MicrositePage({ params, searchParams }: PageProps<"/e/[slug]">) {
   const e = await getPublicEvent((await params).slug);
   if (!e) notFound();
+
+  // A guest's earlier reply is only ever loaded with its secret token (from their link or this browser's cookie).
+  const qs = (await searchParams).rsvp;
+  const token = (typeof qs === "string" ? qs : undefined) ?? (await cookies()).get(rsvpCookie(e.id))?.value;
+  const mine = await getRsvpForEdit(e.id, token);
+  const initial: RsvpInitial | undefined = mine ? {
+    token: mine.edit_token, full_name: mine.full_name, email: mine.email, phone: mine.phone ?? "",
+    attendance: mine.attendance, party_size: mine.party_size || 1, guests: mine.guests,
+    dietary: mine.dietary, dietary_other: mine.dietary_other ?? "", notes: mine.notes ?? "",
+  } : undefined;
 
   const tz = e.timezone;
   const state = rsvpState(e);
@@ -102,10 +116,12 @@ export default async function MicrositePage({ params }: PageProps<"/e/[slug]">) 
         <section id="rsvp" className={`${section} border-t border-site-fg/10`}>
           <h2 className={h2}>Will you join us?</h2>
           {state === "open" && (
-            <p className="text-lg text-site-muted">
-              {e.rsvp_deadline ? <>Please reply by {fmtDate(e.rsvp_deadline, tz)}.</> : "Please let the hosts know if you can make it."}
-            </p>
-            /* Phase 3: RSVP form renders here */
+            <>
+              <p className="mb-8 text-lg text-site-muted">
+                {e.rsvp_deadline ? <>Please reply by {fmtDate(e.rsvp_deadline, tz)}.</> : "Please let the hosts know if you can make it."}
+              </p>
+              <RsvpForm slug={e.slug} maxParty={e.max_party_size} initial={initial} />
+            </>
           )}
           {state === "closed" && <p className="text-lg text-site-muted">The hosts have closed replies for this event.</p>}
           {state === "deadline-passed" && <p className="text-lg text-site-muted">The reply deadline has passed. Get in touch with the hosts if your plans have changed.</p>}
