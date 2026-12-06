@@ -25,7 +25,7 @@ export async function createEvent(_: FormState, data: FormData): Promise<FormSta
   } catch (e) {
     return { error: dbError(e) };
   }
-  redirect(`/dashboard/events/${id}`);
+  redirect(`/dashboard/events/${id}/edit`);
 }
 
 export async function updateEvent(id: string, _: FormState, data: FormData): Promise<FormState> {
@@ -46,7 +46,7 @@ export async function updateEvent(id: string, _: FormState, data: FormData): Pro
   } catch (e) {
     return { error: dbError(e) };
   }
-  revalidatePath(`/dashboard/events/${id}`);
+  revalidatePath(`/dashboard/events/${id}`, "layout");
   return { message: "Saved." };
 }
 

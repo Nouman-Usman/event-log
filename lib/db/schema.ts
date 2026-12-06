@@ -29,6 +29,7 @@ export const events = pgTable("events", {
   rsvp_deadline: ts("rsvp_deadline"),
   rsvps_closed: boolean("rsvps_closed").notNull().default(false),
   max_party_size: integer("max_party_size").notNull().default(4),
+  invited_count: integer("invited_count"),
   contact_name: text("contact_name").notNull().default(""),
   contact_email: text("contact_email").notNull().default(""),
   contact_phone: text("contact_phone").notNull().default(""),

@@ -69,6 +69,10 @@ export function EventForm({
         <legend className="mb-1 text-xl font-bold">Replies</legend>
         <label className={label}>Reply by<input name="rsvp_deadline" type="date" defaultValue={v("rsvp_deadline")} className={input} /></label>
         <label className={label}>Most guests per reply<input name="max_party_size" type="number" min={1} max={20} defaultValue={v("max_party_size") || 4} className={input} /></label>
+        <label className={label}>Invitations sent (optional)
+          <input name="invited_count" type="number" min={0} defaultValue={v("invited_count")} className={input} />
+          <span className="text-xs font-normal text-muted">Lets the dashboard show who hasn't replied yet.</span>
+        </label>
         <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
           <input name="rsvps_closed" type="checkbox" defaultChecked={values.rsvps_closed === true} className="size-4" /> Stop accepting replies
         </label>
