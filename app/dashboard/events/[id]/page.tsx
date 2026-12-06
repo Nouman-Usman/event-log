@@ -1,5 +1,9 @@
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import { Suspense } from "react";
+import { CoverForm } from "@/app/_components/cover-form";
+import { ScheduleEditor } from "@/app/_components/schedule-editor";
 import { EventForm } from "@/app/_components/event-form";
 import { btn, btnGhost } from "@/app/_components/ui";
 import { deleteEvent, setStatus, updateEvent } from "@/app/actions/events";
@@ -20,7 +24,7 @@ export default async function EventPage({ params }: PageProps<"/dashboard/events
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{event.title}</h1>
-          <p className="mt-1 text-sm text-muted capitalize">{event.status}{event.status === "published" && <> · /e/{event.slug}</>}</p>
+          <p className="mt-1 text-sm text-muted capitalize">{event.status}{event.status !== "draft" && <> · <Link href={`/e/${event.slug}`} className="underline">View invitation</Link></>}</p>
         </div>
         <div className="flex gap-2">
           {event.status === "draft" && <form action={setStatus.bind(null, id, "published")}><button className={btn}>Publish</button></form>}
@@ -41,6 +45,9 @@ export default async function EventPage({ params }: PageProps<"/dashboard/events
         timezones={Intl.supportedValuesOf("timeZone")}
         slugLocked={event.status !== "draft"}
       />
+
+      <CoverForm eventId={id} current={event.cover_image_url} />
+      <Suspense fallback={null}><ScheduleEditor eventId={id} /></Suspense>
 
       <details className="mt-12 border-t border-ink/15 pt-6">
         <summary className="cursor-pointer text-sm font-medium text-stamp">Delete this event</summary>

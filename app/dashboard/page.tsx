@@ -11,7 +11,7 @@ export default async function DashboardPage() {
   const rows = await asHost(user.id, (tx) =>
     tx.select({ id: events.id, title: events.title, slug: events.slug, status: events.status, starts_at: events.starts_at, timezone: events.timezone })
       .from(events).where(eq(events.host_id, user.id)).orderBy(desc(events.starts_at)));
-  
+
   return (
     <>
       <div className="flex items-center justify-between">

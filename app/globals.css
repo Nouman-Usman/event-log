@@ -44,3 +44,33 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .settle { animation: none; transform: rotate(-1.5deg); }
 }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Event microsite themes: a host picks one; every microsite colour comes from these variables. */
+@theme inline {
+  --color-site-bg: var(--site-bg);
+  --color-site-surface: var(--site-surface);
+  --color-site-fg: var(--site-fg);
+  --color-site-muted: var(--site-muted);
+  --color-site-accent: var(--site-accent);
+  --color-site-on-accent: var(--site-on-accent);
+  --font-site: var(--site-font);
+}
+[data-theme="classic"] {
+  --site-bg: #fbfaf8; --site-surface: #ffffff; --site-fg: #1f1d24; --site-muted: #6a6670;
+  --site-accent: #7d2342; --site-on-accent: #ffffff; --site-font: var(--font-body-serif), Georgia, serif;
+}
+[data-theme="garden"] {
+  --site-bg: #f1f6f0; --site-surface: #ffffff; --site-fg: #1c3024; --site-muted: #5d7366;
+  --site-accent: #3a7556; --site-on-accent: #ffffff; --site-font: var(--font-body-serif), Georgia, serif;
+}
+[data-theme="midnight"] {
+  --site-bg: #12122a; --site-surface: #1d1d3d; --site-fg: #eeecff; --site-muted: #a9a6cf;
+  --site-accent: #f5b83d; --site-on-accent: #12122a; --site-font: var(--font-display), system-ui, sans-serif;
+}
+[data-theme="sunset"] {
+  --site-bg: #fff2ef; --site-surface: #ffffff; --site-fg: #3a1b30; --site-muted: #8a5d7a;
+  --site-accent: #d02f6b; --site-on-accent: #ffffff; --site-font: var(--font-display), system-ui, sans-serif;
+}
